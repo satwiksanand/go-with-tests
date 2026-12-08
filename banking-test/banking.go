@@ -12,6 +12,7 @@ var (
 type Currency interface {
 	TotalPaise() int64
 	Add(amount Currency) error
+	Substract(amount Currency) error
 }
 
 type IndianCurrency struct {
@@ -40,6 +41,15 @@ func (i *IndianCurrency) Add(amount Currency) error {
 		return ErrInvalidAmount
 	}
 	i.paise += amount.TotalPaise()
+	i.adjust()
+	return nil
+}
+
+func (i *IndianCurrency) Substract(amount Currency) error {
+	if amount == nil || amount.TotalPaise() <= 0 || i.TotalPaise() < amount.TotalPaise() {
+		return ErrInvalidAmount
+	}
+	i.paise -= amount.TotalPaise()
 	i.adjust()
 	return nil
 }
@@ -76,4 +86,17 @@ func (s *SBIBank) Deposit(name string, amount Currency) error {
 		return ErrAccountNotFound
 	}
 	return acc.balance.Add(amount)
+}
+
+func (s *SBIBank) Withdraw(name string, amount Currency) error {
+	acc, ok := s.accounts[name]
+	if !ok {
+		return ErrAccountNotFound
+	} else if amount == nil {
+		return ErrInvalidAmount
+	} else if amount.TotalPaise() > acc.balance.TotalPaise() {
+		return ErrInsufficientFunds
+	}
+	acc.balance.Substract(amount)
+	return nil
 }

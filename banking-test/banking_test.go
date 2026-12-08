@@ -35,3 +35,19 @@ func TestDeposit(t *testing.T) {
 		}
 	})
 }
+
+func TestWithdraw(t *testing.T) {
+	bank := NewSBIBank()
+	t.Run("Create an account with a new name", func(t *testing.T) {
+		err := bank.CreateAccount(name)
+		if err != nil {
+			t.Errorf("Fail: %q", err)
+		}
+	})
+	t.Run("Withdraw money", func(t *testing.T) {
+		err := bank.Withdraw(name, NewIndianCurrency(50, 0))
+		if err != nil {
+			t.Error(err)
+		}
+	})
+}
